@@ -63,30 +63,40 @@ if(!document.getElementById("lsa-appnav-css")){var st=document.createElement("st
 if(document.body&&!document.querySelector(".lsa-appnav"))document.body.appendChild(build());
 }
 
-/* Mode appli : notification de mise à jour (compare version.json à la version mémorisée) */
-var UCSS=".lsa-update{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:2147483001;max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:12px 14px;background:#0f1a33;color:#fff;border-bottom:3px solid #f5b60f;border-radius:12px;box-shadow:0 10px 30px rgba(15,26,51,.35);font-family:'Quicksand',sans-serif;animation:lsaUpd .35s ease both}"+
-".lsa-update .lsa-u-txt{flex:1;min-width:0;font-size:14px;line-height:1.35}.lsa-update strong{display:block;color:#f5b60f;font-size:15px}"+
-".lsa-update button{font-family:inherit;font-weight:700;font-size:14px;min-height:44px;padding:0 14px;border:none;border-radius:10px;cursor:pointer;flex-shrink:0}"+
-".lsa-update .lsa-u-go{background:#f5b60f;color:#0f1a33}.lsa-update .lsa-u-x{background:transparent;color:#fff;padding:0 8px;font-size:20px}"+
-"@keyframes lsaUpd{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}@media print{.lsa-update{display:none!important}}";
+/* Mode appli : écran de mise à jour OBLIGATOIRE (plein écran, bloquant, sans bouton de report)
+   Compare version.json à la version mémorisée ; tant que l'élève n'a pas touché « Mettre à jour », rien d'autre n'est accessible. */
+var UCSS="html.lsa-upd-lock,html.lsa-upd-lock body{overflow:hidden!important;height:100%!important;overscroll-behavior:none}"+
+".lsa-update{position:fixed;top:0;left:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;z-index:2147483647;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;margin:0;padding:calc(32px + env(safe-area-inset-top)) 28px calc(32px + env(safe-area-inset-bottom));background:#0f1a33;color:#fff;visibility:visible!important;text-align:center;font-family:'Quicksand',sans-serif;overflow-y:auto;overscroll-behavior:contain;-webkit-tap-highlight-color:transparent;animation:lsaUpdIn .25s ease both}"+
+".lsa-update *{box-sizing:border-box}"+
+".lsa-update .lsa-u-ic{width:88px;height:88px;flex-shrink:0;border-radius:50%;background:#f5b60f;color:#0f1a33;display:flex;align-items:center;justify-content:center}"+
+".lsa-update strong{display:block;max-width:440px;color:#f5b60f;font-size:28px;line-height:1.2}"+
+".lsa-update .lsa-u-txt{max-width:440px;font-size:18px;line-height:1.5;color:rgba(255,255,255,.92)}"+
+".lsa-update .lsa-u-sub{max-width:440px;font-size:15px;line-height:1.45;color:rgba(255,255,255,.7)}"+
+".lsa-update .lsa-u-go{display:block;width:100%;max-width:440px;min-height:58px;margin-top:10px;font-family:inherit;font-weight:700;font-size:19px;border:none;border-radius:14px;background:#f5b60f;color:#0f1a33;cursor:pointer}"+
+".lsa-update .lsa-u-go:active{background:#c98f00}.lsa-update .lsa-u-go:disabled{opacity:.75;cursor:default}"+
+"@keyframes lsaUpdIn{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.lsa-update{animation:none}}";
 var KEY="dscg-version",shown=false;
 function showUpdate(v,note){
 if(shown||document.querySelector(".lsa-update"))return;shown=true;
 if(!document.getElementById("lsa-update-css")){var st=document.createElement("style");st.id="lsa-update-css";st.textContent=UCSS;(document.head||document.documentElement).appendChild(st)}
-var d=document.createElement("div");d.className="lsa-update";d.setAttribute("role","alert");
-d.innerHTML='<div class="lsa-u-txt"><strong>Mise à jour disponible</strong>'+(note?note.replace(/</g,"&lt;"):"Le site a été mis à jour.")+'</div><button class="lsa-u-go" type="button">Mettre à jour</button><button class="lsa-u-x" type="button" aria-label="Plus tard">×</button>';
-d.querySelector(".lsa-u-go").addEventListener("click",function(){try{localStorage.setItem(KEY,v)}catch(e){}var u=location.pathname+(location.search?location.search.replace(/([?&])_v=[^&]*&?/,"$1").replace(/[?&]$/,""):"");u+=(u.indexOf("?")>-1?"&":"?")+"_v="+encodeURIComponent(v)+location.hash;location.replace(u)});
-d.querySelector(".lsa-u-x").addEventListener("click",function(){d.remove();shown=false;try{sessionStorage.setItem("dscg-update-later",v)}catch(e){}});
-document.body.appendChild(d);
+var d=document.createElement("div");d.className="lsa-update";d.setAttribute("role","alertdialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-labelledby","lsa-u-t");d.setAttribute("aria-describedby","lsa-u-d");
+d.innerHTML='<div class="lsa-u-ic"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></div><strong id="lsa-u-t">Nouvelle version disponible</strong><div class="lsa-u-txt" id="lsa-u-d">'+(note?note.replace(/</g,"&lt;"):"Le site a été mis à jour.")+'</div><div class="lsa-u-sub">Touchez « Mettre à jour » pour continuer.</div><button class="lsa-u-go" type="button">Mettre à jour</button>';
+var go=d.querySelector(".lsa-u-go");
+go.addEventListener("click",function(){go.disabled=true;go.textContent="Mise à jour…";try{localStorage.setItem(KEY,v)}catch(e){}var u=location.pathname+(location.search?location.search.replace(/([?&])_v=[^&]*&?/,"$1").replace(/[?&]$/,""):"");u+=(u.indexOf("?")>-1?"&":"?")+"_v="+encodeURIComponent(v)+location.hash;location.replace(u)});
+/* Rien d'autre n'est atteignable : défilement bloqué, reste de la page inerte, écran remis en place s'il disparaît */
+document.documentElement.classList.add("lsa-upd-lock");
+function lock(){[].forEach.call(document.body.children,function(c){if(c!==d&&c.tagName!=="SCRIPT"&&c.tagName!=="STYLE"){c.setAttribute("inert","");c.setAttribute("aria-hidden","true")}})}
+document.body.appendChild(d);lock();try{go.focus()}catch(e){}
+document.addEventListener("keydown",function(e){if(e.key==="Escape"){e.preventDefault();e.stopPropagation()}if(e.key==="Tab"){e.preventDefault();go.focus()}},true);
+try{new MutationObserver(function(){if(!document.body)return;if(!d.isConnected||d!==document.body.lastElementChild)document.body.appendChild(d);document.documentElement.classList.add("lsa-upd-lock");lock()}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 }
 function checkUpdate(){
-if(!standalone||!window.fetch)return;
+if(shown||!standalone||!window.fetch)return;
 fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
 if(!j||!j.version)return;var v=String(j.version),cur=null;
 try{cur=localStorage.getItem(KEY)}catch(e){}
 if(!cur){try{localStorage.setItem(KEY,v)}catch(e){}return}
 if(cur===v)return;
-try{if(sessionStorage.getItem("dscg-update-later")===v)return}catch(e){}
 showUpdate(v,j.note||"");
 }).catch(function(){});
 }
