@@ -30,9 +30,9 @@ svg{flex-shrink:0}
 .top .ib{width:44px;height:44px;border-radius:10px;border:none;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
 .top .ib:active{background:rgba(255,255,255,.12)}
 main{padding:12px 16px calc(var(--tab) + 28px + env(safe-area-inset-bottom));max-width:1180px;width:100%;margin:0 auto}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--navy-deep);border-top:3px solid var(--accent);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--navy-deep);border-top:3px solid var(--accent);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding-bottom:env(safe-area-inset-bottom)}
 .tabs a{height:var(--tab);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:rgba(255,255,255,.78);font-size:11px;font-weight:600}
-.tabs a.on{color:var(--accent)}.tabs .tbot{width:24px;height:24px;object-fit:contain;opacity:.72}.tabs a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
+.tabs a.on{color:var(--accent)}.tabs .tbot{width:24px;height:24px;object-fit:contain;opacity:.72}.tabs a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;padding:0 2px}
 /* ── common ── */
 h1{font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.1;font-weight:700}
 .sec{margin:16px 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
@@ -165,6 +165,7 @@ voc:'<rect x="3" y="6" width="14" height="10" rx="2"/><path d="M21 8v8"/>',
 vid:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/>',
 pod:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
 ppl:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+gram:'<path d="m6 16 6-12 6 12"/><path d="M8 12h8"/><path d="m16 20 2 2 4-4"/>',
 leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/>',
 arr:'<path d="M9 6l6 6-6 6"/>',left:'<path d="M15 18l-6-6 6-6"/>',play:'<path d="M5 12h14M13 6l6 6-6 6"/>'
 };
@@ -194,7 +195,7 @@ const GK=[
 {g:'Repères',k:'ppl',t:'Les économistes',h:'economistes.html'}
 ];
 const ALL=[...CH.flatMap(c=>c.r.map(x=>({...x,c:c.n,ct:c.t}))),...GK.map(x=>({...x,ct:'General Knowledge'}))];
-const TABS=[['home','Accueil','home'],['chapitres','Chapitres','book'],['entrainer',"S'entraîner",'pen'],['culture','Culture G','globe'],['recherche','Recherche','search']];
+const TABS=[['home','Accueil','home'],['chapitres','Chapitres','book'],['entrainer',"S'entraîner",'pen'],['culture','Culture G','globe'],['grammaire','Grammaire','gram'],['recherche','Recherche','search']];
 let lastSeg='sum';
 const route=()=>(location.hash.slice(1)||'home').split('/');
 function remember(e){const a=e.target.closest('a[data-t]');if(a)try{localStorage.setItem('dscg-last',JSON.stringify({t:a.dataset.t,c:a.dataset.c,h:a.getAttribute('href')}))}catch(_){}}
@@ -224,6 +225,7 @@ const items=CH.flatMap(c=>c.r.filter(r=>r.k===lastSeg).map(r=>({...r,c:c.n,ct:c.
 return `<h1>S'entraîner</h1><div class="seg" role="tablist" aria-label="Type d'entraînement">${segs.map(([k,l])=>`<button role="tab" aria-selected="${k===lastSeg}" class="${k===lastSeg?'on':''}" onclick="location.hash='entrainer/${k}'">${l}</button>`).join('')}</div>
 ${CH.map(c=>{const r=items.filter(i=>i.c===c.n);return r.length?`<div class="grp">${c.n}-${c.t}</div><div class="res">${r.map(row).join('')}</div>`:''}).join('')}`},
 culture(){const gs=[...new Set(GK.map(x=>x.g))];return `<h1>General Knowledge</h1>${gs.map(g=>`<div class="sec"><h2>${g}</h2></div><div class="res gridres">${GK.filter(x=>x.g===g).map(x=>row({...x,ct:'General Knowledge'})).join('')}</div>`).join('')}`},
+grammaire(){return `<h1>Grammaire</h1><p class="empty">Les ressources de grammaire arrivent bientôt.</p>`},
 recherche(){return `<h1>Recherche</h1><label class="sbox" style="margin-top:16px">${ic('search')}<input id="q" type="search" placeholder="Chapitre, article, entraînement…" autocomplete="off"></label><div id="out" class="res" style="margin-top:14px"></div>`}
 };
 function chrome(cur){
