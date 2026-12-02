@@ -194,7 +194,9 @@ const GK=[
 {g:'Articles',k:'read',t:'Midterms 2026: Democrats Take Control of Congress',h:'midterms-2026.html'},
 {g:'Repères',k:'ppl',t:'Les économistes',h:'economistes.html'}
 ];
-const ALL=[...CH.flatMap(c=>c.r.map(x=>({...x,c:c.n,ct:c.t}))),...GK.map(x=>({...x,ct:'General Knowledge'}))];
+/* Rubrique Grammaire : format {k:'gram',t:'Titre',d:'Description',h:'page.html'} */
+const GR=[{k:'gram',t:'Coach de grammaire',d:'Leçons animées et exercices de grammaire anglaise (niveau B2) : choisis un point, révise la leçon, puis entraîne-toi.',h:'coach-grammaire.html'}];
+const ALL=[...CH.flatMap(c=>c.r.map(x=>({...x,c:c.n,ct:c.t}))),...GK.map(x=>({...x,ct:'General Knowledge'})),...GR.map(x=>({...x,ct:'Grammaire'}))];
 const TABS=[['home','Accueil','home'],['chapitres','Chapitres','book'],['entrainer',"S'entraîner",'pen'],['culture','Culture G','globe'],['grammaire','Grammaire','gram'],['recherche','Recherche','search']];
 let lastSeg='sum';
 const route=()=>(location.hash.slice(1)||'home').split('/');
@@ -225,7 +227,7 @@ const items=CH.flatMap(c=>c.r.filter(r=>r.k===lastSeg).map(r=>({...r,c:c.n,ct:c.
 return `<h1>S'entraîner</h1><div class="seg" role="tablist" aria-label="Type d'entraînement">${segs.map(([k,l])=>`<button role="tab" aria-selected="${k===lastSeg}" class="${k===lastSeg?'on':''}" onclick="location.hash='entrainer/${k}'">${l}</button>`).join('')}</div>
 ${CH.map(c=>{const r=items.filter(i=>i.c===c.n);return r.length?`<div class="grp">${c.n}-${c.t}</div><div class="res">${r.map(row).join('')}</div>`:''}).join('')}`},
 culture(){const gs=[...new Set(GK.map(x=>x.g))];return `<h1>General Knowledge</h1>${gs.map(g=>`<div class="sec"><h2>${g}</h2></div><div class="res gridres">${GK.filter(x=>x.g===g).map(x=>row({...x,ct:'General Knowledge'})).join('')}</div>`).join('')}`},
-grammaire(){return `<h1>Grammaire</h1><p class="empty">Les ressources de grammaire arrivent bientôt.</p>`},
+grammaire(){return `<h1>Grammaire</h1><p class="lead">Points de grammaire : leçons et exercices.</p>`+(GR.length?`<div class="res" style="margin-top:16px">${GR.map(x=>row({...x,ct:'Grammaire'})).join('')}</div>`:`<p class="empty">Les ressources de grammaire arrivent bientôt.</p>`)},
 recherche(){return `<h1>Recherche</h1><label class="sbox" style="margin-top:16px">${ic('search')}<input id="q" type="search" placeholder="Chapitre, article, entraînement…" autocomplete="off"></label><div id="out" class="res" style="margin-top:14px"></div>`}
 };
 function chrome(cur){
